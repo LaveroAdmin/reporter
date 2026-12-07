@@ -112,8 +112,29 @@ class ExceptionController
             $exception = ExceptionModel::findOrFail($id);
             $trace = "#0 {$exception->file}({$exception->line})\n";
             $frames = (new Parser($trace.$exception->trace))->parse();
-            $cookies = json_decode($exception->cookies, true);
-            $headers = json_decode($exception->headers, true);
+
+            $decodeAssoc = static function ($raw): array {
+                if (is_array($raw)) {
+                    return $raw;
+                }
+                if (!is_string($raw) || trim($raw) === '') {
+                    return [];
+                }
+                $decoded = json_decode($raw, true);
+                if (is_string($decoded)) {
+                    $decoded = json_decode($decoded, true);
+                }
+
+                return is_array($decoded) ? $decoded : [];
+            };
+
+            $cookies = $decodeAssoc($exception->cookies);
+            $headers = $decodeAssoc($exception->headers);
+            foreach ($headers as $k => $v) {
+                if (!is_array($v)) {
+                    $headers[$k] = [$v];
+                }
+            }
 
             array_pop($frames);
 

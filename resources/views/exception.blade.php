@@ -90,10 +90,10 @@
 
                 <div id="collapseTwo" class="accordion-body collapse" role="tabpanel" aria-labelledby="headingTwo">
                     <dl class="list-group list-group-horizontal list-group-name-value">
-                        @foreach($headers as $name => $values)
+                        @foreach((is_array($headers) ? $headers : []) as $name => $values)
                             <dt class="list-group-item name">{{ $name }}</dt>
-                            @foreach($values as $value)
-                                <dd class="list-group-item value">{{ $value }}</dd>
+                            @foreach((is_array($values) ? $values : [$values]) as $value)
+                                <dd class="list-group-item value">{{ is_scalar($value) || $value === null ? $value : json_encode($value, JSON_UNESCAPED_UNICODE) }}</dd>
                             @endforeach
                         @endforeach
                     </dl>
@@ -108,9 +108,9 @@
                 <div id="collapseThree" class="accordion-body collapse" role="tabpanel" aria-labelledby="headingThree">
 
                     <dl class="list-group list-group-horizontal list-group-name-value">
-                        @foreach($cookies as $name => $value)
+                        @foreach((is_array($cookies) ? $cookies : []) as $name => $value)
                             <dt class="list-group-item name">{{ $name }}</dt>
-                            <dd class="list-group-item value">{{ $value }}</dd>
+                            <dd class="list-group-item value">{{ is_scalar($value) || $value === null ? $value : json_encode($value, JSON_UNESCAPED_UNICODE) }}</dd>
                         @endforeach
                     </dl>
                 </div>
@@ -165,11 +165,11 @@
                     <pre data-start="{!! $frame->getCodeBlock()->getStartLine() !!}" data-line="{!! $frame->line()-$frame->getCodeBlock()->getStartLine()+1  !!} " class="language-php line-numbers"><code>{!! $frame->getCodeBlock()->output() !!}</code></pre>
                     <table class="table allow-wrap args" style="background-color: #FFFFFF; margin: 10px 0px 0px 0px;">
                         <tbody>
-                        @foreach($frame->args() as $name => $val)
+                        @foreach((is_array($frame->args()) ? $frame->args() : []) as $name => $val)
                             <tr>
                                 <td style="width: 40px;">&nbsp;</td>
                                 <td class="name"><strong>{{ $name }}</strong></td>
-                                <td class="value">{{ $val }}</td>
+                                <td class="value">{{ is_scalar($val) || $val === null ? $val : json_encode($val, JSON_UNESCAPED_UNICODE) }}</td>
                             </tr>
                         @endforeach
                         </tbody>

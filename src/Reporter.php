@@ -56,17 +56,34 @@ class Reporter extends Extension
     ];
 
     /**
+     * Request-scoped cache for grouping column existence.
+     *
+     * @var array<string, bool>
+     */
+    protected static array $groupingColumnCache = [];
+
+    /**
      * @param Throwable $exception
      *
      * @return void
      */
     public function reportException(Throwable $exception)
     {
-        $rawBody = $this->request->getContent();
-        $decodedBody = json_decode((string) $rawBody, true);
-        $safeBody = is_array($decodedBody)
-            ? json_encode($this->sanitizeData($decodedBody), JSON_UNESCAPED_UNICODE)
-            : $rawBody;
+        $rawBody = (string) $this->request->getContent();
+        $contentType = strtolower((string) $this->request->headers->get('content-type', ''));
+        $decodedBody = json_decode($rawBody, true);
+
+        if (is_array($decodedBody)) {
+            $safeBody = json_encode($this->sanitizeData($decodedBody), JSON_UNESCAPED_UNICODE);
+        } elseif (str_contains($contentType, 'application/x-www-form-urlencoded') && $rawBody !== '') {
+            $parsedForm = [];
+            parse_str($rawBody, $parsedForm);
+            $safeBody = http_build_query($this->sanitizeData($parsedForm));
+        } elseif (class_exists(\LaveroAdmin\Admin\Support\SensitiveDataRedactor::class)) {
+            $safeBody = \LaveroAdmin\Admin\Support\SensitiveDataRedactor::redactString($rawBody);
+        } else {
+            $safeBody = $rawBody;
+        }
 
         $data = [
 
@@ -99,6 +116,10 @@ class Reporter extends Extension
 
     public function sanitizeData(array $data): array
     {
+        if (class_exists(\LaveroAdmin\Admin\Support\SensitiveDataRedactor::class)) {
+            return \LaveroAdmin\Admin\Support\SensitiveDataRedactor::redactArray($data, self::SENSITIVE_KEY_FRAGMENTS);
+        }
+
         $result = [];
 
         foreach ($data as $key => $value) {
@@ -147,9 +168,13 @@ class Reporter extends Extension
     {
         try {
             $model = new ExceptionModel();
-            $connection = $model->getConnectionName() ?: config('admin.database.connection') ?: config('database.default');
+            $connection = (string) ($model->getConnectionName() ?: config('admin.database.connection') ?: config('database.default'));
             $table = $model->getTable();
-            $hasGrouping = \Illuminate\Support\Facades\Schema::connection($connection)->hasColumn($table, 'fingerprint');
+            $cacheKey = $connection . '|' . $table;
+            if (!isset(static::$groupingColumnCache[$cacheKey])) {
+                static::$groupingColumnCache[$cacheKey] = \Illuminate\Support\Facades\Schema::connection($connection)->hasColumn($table, 'fingerprint');
+            }
+            $hasGrouping = static::$groupingColumnCache[$cacheKey];
 
             if ($hasGrouping && !empty($data['fingerprint'])) {
                 $existing = ExceptionModel::query()

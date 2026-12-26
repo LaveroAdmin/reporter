@@ -58,7 +58,7 @@ class ExceptionController
                     return '';
                 }
 
-                return "<code>$message</code>";
+                return '<code>'.e((string) $message).'</code>';
             });
 
             $grid->column('request', trans('lavero-admin-reporter::reporter.request'))->display(function () {
@@ -66,20 +66,20 @@ class ExceptionController
 
                 return sprintf(
                     '<span class="badge bg-%s me-2">%s</span><code>%s</code>',
-                    $color,
-                    $this->method,
-                    $this->path
+                    e($color),
+                    e((string) $this->method),
+                    e((string) $this->path)
                 );
             });
 
             $grid->input()->display(function ($input) {
-                $input = json_decode($input, true);
+                $decoded = json_decode((string) $input, true);
 
-                if (empty($input)) {
+                if (empty($decoded)) {
                     return '';
                 }
 
-                return '<pre>'.json_encode($input, JSON_PRETTY_PRINT).'</pre>';
+                return '<pre>'.e((string) json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)).'</pre>';
             });
 
             $grid->column('created_at', trans('lavero-admin-reporter::reporter.time'));

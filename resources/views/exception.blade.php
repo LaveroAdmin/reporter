@@ -131,13 +131,14 @@
         <div class="browser-window">
 
             @if ($exception->code || $exception->message)
-                <table class="table allow-wrap args" style="margin: 0px;">
+                <div class="table-responsive">
+                <table class="table allow-wrap args mb-0">
                     <tbody>
                     <tr>
 
                         <td style="width: 40px;">&nbsp;</td>
                         <td class="name"><strong>{{ trans('lavero-admin-reporter::reporter.exception') }}</strong></td>
-                        <td class="value"><code>{{ $exception->type }}</code></td>
+                        <td class="value"><code class="la-code">{{ $exception->type }}</code></td>
                     </tr>
                     <tr>
                         @if ($exception->code)
@@ -154,6 +155,7 @@
                     </tr>
                     </tbody>
                 </table>
+                </div>
             @endif
 
             @foreach($frames as $index => $frame)
@@ -164,7 +166,8 @@
                 </div>
                 <div class="window-content collapse {{ $index == 0 ? 'in' : '' }}" id="frame-{{ $index }}">
                     <pre data-start="{!! $frame->getCodeBlock()->getStartLine() !!}" data-line="{!! $frame->line()-$frame->getCodeBlock()->getStartLine()+1  !!} " class="language-php line-numbers"><code>{!! $frame->getCodeBlock()->output() !!}</code></pre>
-                    <table class="table allow-wrap args" style="background-color: #FFFFFF; margin: 10px 0px 0px 0px;">
+                    <div class="table-responsive">
+                    <table class="table allow-wrap args mt-2 mb-0">
                         <tbody>
                         @foreach((is_array($frame->args()) ? $frame->args() : []) as $name => $val)
                             <tr>
@@ -175,6 +178,7 @@
                         @endforeach
                         </tbody>
                     </table>
+                    </div>
                 </div>
 
             @endforeach

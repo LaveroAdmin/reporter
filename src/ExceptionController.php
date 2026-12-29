@@ -58,14 +58,14 @@ class ExceptionController
                     return '';
                 }
 
-                return '<code>'.e((string) $message).'</code>';
+                return '<code class="la-code">'.e((string) $message).'</code>';
             });
 
             $grid->column('request', trans('lavero-admin-reporter::reporter.request'))->display(function () {
                 $color = ExceptionModel::$methodColor[$this->method] ?? 'secondary';
 
                 return sprintf(
-                    '<span class="badge bg-%s me-2">%s</span><code>%s</code>',
+                    '<span class="badge bg-%s me-2">%s</span><code class="la-code">%s</code>',
                     e($color),
                     e((string) $this->method),
                     e((string) $this->path)

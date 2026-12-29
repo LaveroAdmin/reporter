@@ -1,8 +1,9 @@
 <style>
     .error-line{
-         border-top: 2px #fff solid;
+         border-top: 2px var(--la-surface, #ffffff) solid;
          padding: 10px 0px 10px 10px;
-         background-color: #f3f3f3;
+         background-color: var(--la-surface-subtle, #f1f5f9);
+         color: var(--la-text, #1e293b);
     }
     .list-group-name-value{
         width:100%;

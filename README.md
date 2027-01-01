@@ -42,6 +42,18 @@ For Laravel 11/12/13 in `bootstrap/app.php`:
 
 Open `/admin/exceptions` in your browser to view exceptions.
 
+## Publishing
+
+Publish extension resources safely for customization:
+
+```bash
+php artisan admin:publish reporter
+php artisan vendor:publish --tag=lavero-admin-reporter-views
+php artisan vendor:publish --tag=lavero-admin-reporter-lang
+php artisan vendor:publish --tag=lavero-admin-reporter-assets
+php artisan vendor:publish --tag=lavero-admin-reporter-migrations
+```
+
 ## License
 
 Licensed under [The MIT License (MIT)](LICENSE).
